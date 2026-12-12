@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordinals 11th–20th · Numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+
+/* Layout: one reading column — mastery board of the 20 phrases, then five drills in a fixed ladder */
+:root {
+  --paper: #F1F4F0; --card: #FFFFFF; --ink: #1B2733; --muted: #5B6977; --line: #D6DCD5;
+  --accent: #2A55C9; --accent-soft: #E4EBFB; --on-accent: #FFFFFF;
+  --ok: #1D8455; --ok-soft: #DCF1E5; --bad: #BF3F2D; --bad-soft: #F8E2DD;
+  --mark: #FFE892; --mark-ink: #4A3C00; --dot: #CBD3CC;
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11171D; --card: #19212A; --ink: #E4EAF0; --muted: #9AA7B4; --line: #2B3642;
+    --accent: #8AA8FF; --accent-soft: #1F2C4A; --on-accent: #0E1730;
+    --ok: #62D39F; --ok-soft: #163327; --bad: #FF8E7C; --bad-soft: #3B201B;
+    --mark: #5B4C14; --mark-ink: #FFF1BF; --dot: #34404C; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11171D; --card: #19212A; --ink: #E4EAF0; --muted: #9AA7B4; --line: #2B3642;
+  --accent: #8AA8FF; --accent-soft: #1F2C4A; --on-accent: #0E1730;
+  --ok: #62D39F; --ok-soft: #163327; --bad: #FF8E7C; --bad-soft: #3B201B;
+  --mark: #5B4C14; --mark-ink: #FFF1BF; --dot: #34404C; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.hero { padding-block: 40px 16px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 6vw, 46px); line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-direction: column; gap: 8px; padding-block: 10px; }
+.nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: none; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 600; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.nav a:hover { border-color: var(--accent); color: var(--accent); }
+.progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.track { flex: 1; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--ok); transition: width .4s ease; }
+.progress b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+main { padding-block: 8px 64px; }
+section { padding-top: 26px; scroll-margin-top: 110px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+.lead { margin: 0 0 14px; color: var(--muted); }
+
+/* Mastery board */
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.chip { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; }
+.chip .ph { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.chip .ru { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
+.dots i.on { background: var(--ok); }
+.chip.weak { border-color: var(--bad); }
+.chip.master { border-color: var(--ok); background: var(--ok-soft); }
+.board-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+/* Exercise card */
+.ex { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 16px; }
+.ex-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h3 { margin: 0; font-size: 18px; font-weight: 700; }
+h3 .num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin-right: 8px; }
+.score { flex: none; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.score.done { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+.instr { margin: 6px 0 14px; color: var(--muted); font-size: 15px; }
+ol.items { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 10px; }
+ol.items li { line-height: 2; padding-left: 4px; }
+ol.items li::marker { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+
+.choice { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: baseline; }
+.opt { font: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); cursor: pointer; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 1px 11px; text-align: left; }
+.opt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.opt.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 600; cursor: default; }
+.opt.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); text-decoration: line-through; cursor: default; }
+.opt.dim { opacity: .4; cursor: default; }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* MCQ */
+.q { margin: 0 0 6px; line-height: 1.5; }
+.mcq { display: flex; flex-wrap: wrap; gap: 6px; }
+.mcq .opt { border-radius: 8px; padding: 4px 12px; }
+
+/* Right or wrong */
+.tf-line { line-height: 1.5; margin: 0 0 6px; }
+.tf-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.fix { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.fix.ok { color: var(--ok); }
+.fix.bad { color: var(--bad); }
+.fix b { color: var(--ink); }
+
+.gap { font: inherit; font-size: 16px; color: var(--ink); background: var(--accent-soft); border: none; border-bottom: 2px dashed var(--accent); border-radius: 4px 4px 0 0; padding: 1px 6px; max-width: 100%; }
+.gap:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gap.ok { background: var(--ok-soft); border-bottom: 2px solid var(--ok); }
+.gap.bad { background: var(--bad-soft); border-bottom: 2px solid var(--bad); }
+.gap.shown { background: var(--mark); color: var(--mark-ink); border-bottom: 2px solid var(--mark-ink); }
+
+/* Translate */
+.tr li { line-height: 1.5 !important; }
+.tr .ru-line { margin: 0 0 6px; font-weight: 500; }
+.tr textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; min-height: 44px; }
+.tr textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.tr textarea.ok { border-color: var(--ok); background: var(--ok-soft); }
+.tr textarea.bad { border-color: var(--bad); background: var(--bad-soft); }
+.tr .line { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+.model { margin: 8px 0 2px; font-size: 15px; color: var(--muted); }
+.model b { color: var(--ink); }
+
+.foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--on-accent); }
+.btn.small { font-size: 13px; padding: 4px 10px; }
+.btn:focus-visible, .opt:focus-visible, .nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 15px; background: var(--accent-soft); }
+
+@media (max-width: 480px) { body { font-size: 16px; } .ex { padding: 14px; } ol.items { padding-left: 1.3em; } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } .fill { transition: none; } html { scroll-behavior: auto; } }
+
+/* Word order */
+.uns { display: flex; flex-direction: column; gap: 6px; }
+.answer-line { min-height: 42px; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--paper); }
+.answer-line.ok { border: 1.5px solid var(--ok); background: var(--ok-soft); }
+.answer-line.bad { border: 1.5px solid var(--bad); background: var(--bad-soft); }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { font: inherit; font-size: 16px; padding: 3px 10px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tile:hover { border-color: var(--accent); color: var(--accent); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.uns .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.uns .fix { margin: 0; }
+
+.cue { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin: 0 3px; white-space: nowrap; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; }
+.bank span { font-size: 14px; padding: 2px 9px; border-radius: 6px; background: var(--accent-soft); }
+p.text { margin: 0 0 10px; line-height: 2.2; }
+
+/* flashcards */
+.fc-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: inherit; }
+.flip { perspective: 1200px; cursor: pointer; outline: none; margin: 0 auto; max-width: 560px; }
+.flip-in { position: relative; min-height: 220px; transition: transform .45s; transform-style: preserve-3d; }
+.flip.on .flip-in { transform: rotateY(180deg); }
+.flip:focus-visible .flip-in { box-shadow: 0 0 0 3px var(--accent-soft); border-radius: 14px; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px 18px 30px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.face.back { transform: rotateY(180deg); background: var(--accent-soft); }
+.fc-word { font-size: clamp(22px, 5vw, 30px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.fc-ru { font-size: clamp(19px, 4.4vw, 25px); font-weight: 600; line-height: 1.3; }
+.fc-def { font-size: 14px; opacity: .75; max-width: 42ch; }
+.fc-hint { position: absolute; bottom: 8px; font-size: 12px; opacity: .45; }
+.speak { font-size: 22px; line-height: 1; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.fc-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 12px 0 6px; }
+.fc-nav .btn { font-size: 20px; padding: 4px 16px; }
+.fc-count { font-variant-numeric: tabular-nums; min-width: 5ch; text-align: center; }
+.fc-rate { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.btn.again { background: transparent; border: 1px solid #d9822b; color: #d9822b; }
+.btn.know { background: #2e9e5b; border: 1px solid #2e9e5b; color: #fff; }
+.fc-done { text-align: center; }
+.fc-done p { font-weight: 600; margin: 8px 0 10px; }
+.btn.know:hover { color: #fff; filter: brightness(1.08); border-color: #2e9e5b; }
+.btn.again:hover { color: #d9822b; border-color: #d9822b; background: rgba(217,130,43,.08); }
+.match { margin-bottom: 14px; }
+.match-n { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.match-col { display: flex; flex-direction: column; gap: 6px; }
+.opt.pair { border-radius: 8px; padding: 8px 10px; text-align: center; min-height: 44px; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.listen-q { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.listen-word { font-size: 18px; }
+.match-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.board { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+/* Grammar additions */
+.story-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 10px 14px; background: var(--accent-soft); border-radius: 10px; }
+.story-head .pic { font-size: 30px; line-height: 1; letter-spacing: 2px; }
+.story-t { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+.rule { display: flex; flex-direction: column; gap: 10px; }
+.rule-b { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 10px 14px; background: var(--card); }
+.rule-b.warn { border-left-color: var(--bad); }
+.rule-b h4 { margin: 0 0 6px; font-size: 16px; }
+.rule-l { margin: 2px 0; display: flex; flex-wrap: wrap; column-gap: 10px; }
+.rule-en { font-weight: 600; }
+.rule-en mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padding: 0 2px; }
+.rule-ru { color: var(--muted); font-size: 15px; }
+.why { color: var(--muted); }
+.sort-btns .opt { min-width: 9em; }
+
+[hidden] { display: none !important; }
+.home { display: inline-block; margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.fc-past { font-size: 16px; color: var(--muted); margin-top: -4px; }
+.chip .past { font-size: 12.5px; color: var(--accent); line-height: 1.3; }
+.pic svg { display: block; width: 100%; height: 100%; }
+.fc-pic { width: 150px; height: 200px; }
+.flip.has-pic .flip-in { min-height: 380px; }
+.q-pic { width: 120px; height: 160px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; padding: 2px; }
+/* numbers */
+.fc-ru { font-family: var(--font-display); font-size: clamp(54px, 14vw, 84px); line-height: 1.05; letter-spacing: .02em; }
+.fc-word { overflow-wrap: anywhere; }
+.big-num { font-family: var(--font-display); font-size: 30px; line-height: 1.2; margin-bottom: 6px; }
+.big-word { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.num-q { font-family: var(--font-display); font-size: 26px; min-width: 2.6em; display: inline-block; }
+.typed-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.typed-row .listen-q { margin: 0; }
+.typed-row .gap { font-size: 18px; }
+.math { font-weight: 600; font-size: 18px; }
+.math-d { color: var(--muted); font-size: 15px; }
+.ru-line { color: var(--muted); font-size: 15px; }
+.en-line { font-weight: 600; }
+.speed { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-align: center; }
+.speed-top { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+.speed-top .speed-t, .speed-top .speed-s { font-weight: 700; color: var(--ink); font-size: 20px; }
+.speed-b { margin-left: 12px; color: var(--accent); }
+.speed-q { min-height: 1.6em; margin: 8px 0 14px; }
+.speed-q.big-num { font-size: 56px; }
+.speed-q.big-word { font-size: 30px; }
+.speed-o { justify-content: center; margin-bottom: 12px; }
+.speed-o .opt { font-size: 19px; padding: 8px 16px; min-width: 6em; text-align: center; }
+</style>
+</head>
+<body>
+<header class="hero wrap">
+<style>.parts-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.parts-nav a{font-size:14px;font-weight:600;text-decoration:none;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);background:var(--card)}.parts-nav a.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.parts-nav .home{border:none;background:none;color:var(--accent);padding-left:0}</style><nav class="parts-nav" aria-label="Разделы"><a class="home" href="../index.html">← Numbers</a><a href="1-10.html">1st–10th</a><a href="11-20.html" class="on">11th–20th</a><a href="mixed.html">Вперемешку</a></nav>
+  <p class="eyebrow">Numbers · порядковые · 2</p>
+  <h1>Ordinals 11th–20th</h1>
+  <p class="sub">eleventh, twelfth, thirteenth… twentieth. Карточки и 12 заданий.</p>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <nav class="nav" id="nav" aria-label="Задания"></nav>
+    <div class="progress" aria-live="polite">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <span><b id="mastered">0</b> / <b id="ptotal">0</b> выучено</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <section id="board-sec">
+    <h2>Порядковые числа</h2>
+    <p class="lead">Каждый правильный ответ — одна точка. Все точки зелёные — число выучено. Красная рамка — повтори это число.</p>
+    <div class="board" id="board"></div>
+    <div class="board-foot">
+      <span>Прогресс сохраняется в этом браузере.</span>
+      <button class="btn small" type="button" id="reset-all">Сбросить прогресс</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== Numbers: words, Russian words, ordinals; drill item generators ===== */
+const N_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const N_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+function nWord(n) {
+  if (n < 20) return N_ONES[n];
+  if (n === 100) return "one hundred";
+  const t = N_TENS[Math.floor(n / 10)], o = n % 10;
+  return o ? `${t}-${N_ONES[o]}` : t;
+}
+const N_ORD_IRR = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
+function ordOf(w) {
+  if (N_ORD_IRR[w]) return N_ORD_IRR[w];
+  if (/y$/.test(w)) return w.replace(/y$/, "ieth");
+  return w + "th";
+}
+function oWord(n) {
+  const w = nWord(n);
+  if (n === 100) return "one hundredth";
+  const parts = w.split("-");
+  parts[parts.length - 1] = ordOf(parts[parts.length - 1]);
+  return parts.join("-");
+}
+function oSuf(n) {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return "th";
+  return ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th";
+}
+const oDig = n => `${n}${oSuf(n)}`;
+
+const R_ONES = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+const R_TENS = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+function rWord(n) {
+  if (n < 20) return R_ONES[n];
+  if (n === 100) return "сто";
+  const t = R_TENS[Math.floor(n / 10)], o = n % 10;
+  return o ? `${t} ${R_ONES[o]}` : t;
+}
+const R_ORD = ["нулевой", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+const R_ORD_T = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+function rOrd(n) {
+  if (n < 20) return R_ORD[n];
+  if (n === 100) return "сотый";
+  const t = Math.floor(n / 10), o = n % 10;
+  return o ? `${R_TENS[t]} ${R_ORD[o]}` : R_ORD_T[t];
+}
+
+/* typical spelling mistakes of Russian learners */
+const MISSPELL = {
+  three: "tree", four: "for", five: "fiv", eight: "eigth", nine: "nain", twelve: "twelf",
+  thirteen: "threeteen", fourteen: "forteen", fifteen: "fiveteen", eighteen: "eightteen", nineteen: "ninteen",
+  twenty: "twendy", thirty: "threety", forty: "fourty", fifty: "fivety", sixty: "sixsty", seventy: "seventhy", eighty: "eightty", ninety: "ninty",
+  zero: "ziro", one: "wan", two: "tow", six: "sics", seven: "sevn", ten: "tenn", eleven: "elewen", sixteen: "sixsteen", seventeen: "seventeen".replace("teen","ten"),
+  first: "oneth", sixth: "sixt", seventh: "sevenst", tenth: "tenht", eleventh: "elevenst", thirteenth: "thirdteenth", fourteenth: "forteenth", fifteenth: "fiveteenth", sixteenth: "sixsteenth", seventeenth: "seventeeth", eighteenth: "eightteenth", nineteenth: "ninteenth", second: "twoth", third: "threeth", fourth: "forth", fifth: "fiveth", eighth: "eightth", ninth: "nineth", twelfth: "twelveth",
+  twentieth: "twentyth", thirtieth: "thirtyth", fortieth: "fourtieth", fiftieth: "fivetieth", ninetieth: "ninetyth",
+  "one hundred": "one houndred", "one hundredth": "one hundreth"
+};
+function misspell(w) {
+  if (MISSPELL[w]) return MISSPELL[w];
+  const parts = w.split("-");
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (MISSPELL[parts[i]]) { const q = [...parts]; q[i] = MISSPELL[parts[i]]; return q.join("-"); }
+  }
+  return null;
+}
+
+/* Build P for a page. kind: "card" | "ord" */
+function numP(list, kind) {
+  return list.map(n => kind === "ord"
+    ? { id: "o" + n, n, phrase: oWord(n), ans: altAns(oWord(n)), ru: oDig(n), en: rOrd(n) }
+    : { id: "n" + n, n, phrase: nWord(n), ans: altAns(nWord(n)), ru: String(n), en: rWord(n) });
+}
+function altAns(w) {
+  const a = [w];
+  if (w.includes("-")) a.push(w.replace(/-/g, " "));
+  if (/^one hundred/.test(w)) a.push(w.replace(/^one /, "a "), w.replace(/^one /, ""));
+  return a.join("/");
+}
+/* numbers that sound/look alike: 13/30, 14/40, 6/16/60, 21/12 … */
+function confusers(n, kind, pool) {
+  const c = new Set();
+  const o = n % 10, t = Math.floor(n / 10);
+  if (n >= 13 && n <= 19) { c.add(o * 10); c.add(o); }
+  if (n >= 20 && n < 100 && o === 0) { c.add(10 + t); c.add(t); }
+  if (n >= 21 && n < 100 && o) { c.add(o * 10 + t); c.add(t * 10); c.add(10 + o); }
+  if (n < 10 && n > 0) { c.add(10 + n); if (n > 1) c.add(n * 10); }
+  if (n === 12) { c.add(20); c.add(2); }
+  if (n === 11) { c.add(1); c.add(10); }
+  if (n === 100) { c.add(10); c.add(90); }
+  c.delete(n);
+  const out = [...c].filter(x => x >= 0 && x <= 100 && (kind !== "ord" || x > 0));
+  const extra = shuffle(pool.map(p => p.n).filter(x => x !== n && !out.includes(x)));
+  return [...shuffle(out), ...extra].slice(0, 3);
+}
+const lab = (n, kind) => kind === "ord" ? oWord(n) : nWord(n);
+const dig = (n, kind) => kind === "ord" ? oDig(n) : String(n);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+const META = {"ls": "numbers-ordinal-11-20", "kind": "ord", "boardLabel": "Числа"};
+const P = numP([11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "ord");
+const DRILLS = [
+ {
+  "type": "match",
+  "title": "Найди пару",
+  "short": "Пары",
+  "instr": "Нажми на порядковое число словами, потом на его запись цифрами (1st, 2nd…)."
+ },
+ {
+  "type": "w2d",
+  "title": "Слово → цифры",
+  "short": "Слово → цифры",
+  "instr": "Прочитай слово и выбери запись цифрами."
+ },
+ {
+  "type": "d2w",
+  "title": "Цифры → слово",
+  "short": "Цифры → слово",
+  "instr": "Посмотри на запись и выбери правильное слово."
+ },
+ {
+  "type": "suffix",
+  "title": "st, nd, rd или th?",
+  "short": "Окончания",
+  "instr": "1st, 2nd, 3rd — а дальше почти всегда th. Выбери правильное окончание."
+ },
+ {
+  "type": "hear",
+  "title": "Послушай и выбери",
+  "short": "Слушаем",
+  "instr": "Нажми 🔊, послушай и выбери запись цифрами."
+ },
+ {
+  "type": "dict",
+  "title": "Диктант",
+  "short": "Диктант",
+  "instr": "Нажми 🔊, послушай и напиши цифрами с окончанием: 1st, 2nd, 3rd, 4th…"
+ },
+ {
+  "type": "letters",
+  "title": "Собери слово из букв",
+  "short": "Буквы",
+  "instr": "Нажимай на буквы по порядку, чтобы получилось порядковое число."
+ },
+ {
+  "type": "write",
+  "title": "Напиши словом",
+  "short": "Пишем",
+  "instr": "Напиши порядковое число английским словом."
+ },
+ {
+  "type": "spellTF",
+  "title": "Правильно написано?",
+  "short": "Ошибки",
+  "instr": "Посмотри, как написано слово. Если есть ошибка — нажми «Неверно»."
+ },
+ {
+  "type": "next",
+  "title": "Что дальше?",
+  "short": "Дальше",
+  "instr": "Прочитай ряд и выбери, что идёт следующим.",
+  "range": [
+   10,
+   20
+  ],
+  "step": 1
+ },
+ {
+  "type": "dates",
+  "title": "Даты, этажи, места",
+  "short": "В предложении",
+  "instr": "Прочитай по-русски и выбери слово для пропуска. Помни: в датах говорим the fifth of May."
+ },
+ {
+  "type": "speed",
+  "title": "На скорость: 60 секунд",
+  "short": "На скорость",
+  "instr": "Нажми «Старт!» и отвечай как можно быстрее. Ошибка отнимает 2 секунды."
+ }
+];
+
+/* ===== Drill engine (shared). Expects META, P, DRILLS defined before this script. ===== */
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => (s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().replace(/[.!?,;:]+$/, "");
+
+let M = {};
+try { M = JSON.parse(localStorage.getItem(META.ls) || "{}") || {}; } catch (e) { M = {}; }
+const save = () => { try { localStorage.setItem(META.ls, JSON.stringify(M)); } catch (e) {} };
+const COUNT = {};
+let COUNTING = true;
+const reg = id => { if (COUNTING && id && byId[id]) COUNT[id] = (COUNT[id] || 0) + 1; };
+const goal = id => Math.max(1, Math.min(5, COUNT[id] || 5));
+function hit(id, ok) {
+  if (!id || !byId[id]) return;
+  const r = M[id] || (M[id] = { c: 0, m: 0 });
+  if (ok) r.c++; else r.m++;
+  save(); renderBoard();
+}
+function renderBoard() {
+  const b = document.getElementById("board");
+  b.innerHTML = "";
+  let learned = 0;
+  P.forEach(p => {
+    const r = M[p.id] || { c: 0, m: 0 };
+    const g = goal(p.id);
+    const n = Math.min(g, r.c);
+    if (n >= g) learned++;
+    const chip = el("div", "chip" + (n >= g ? " master" : r.m > r.c ? " weak" : ""));
+    chip.append(el("span", "ph", p.phrase));
+    if (p.past) chip.append(el("span", "past", `прош.: ${p.past}`));
+    chip.append(el("span", "ru", p.ru));
+    const dots = el("span", "dots");
+    dots.setAttribute("aria-label", `${n} of ${g}`);
+    for (let i = 0; i < g; i++) dots.append(el("i", i < n ? "on" : ""));
+    chip.append(dots);
+    b.append(chip);
+  });
+  document.getElementById("mastered").textContent = learned;
+  document.getElementById("ptotal").textContent = P.length;
+  document.getElementById("fill").style.width = `${(learned / P.length) * 100}%`;
+}
+
+function card(num, def) {
+  const sec = el("section");
+  sec.id = `d${num}`;
+  const ex = el("article", "ex");
+  const head = el("div", "ex-head");
+  const h3 = el("h3");
+  h3.append(el("span", "num", `Задание ${num}`), def.title);
+  const score = el("span", "score");
+  head.append(h3, score);
+  ex.append(head, el("p", "instr", def.instr));
+  if (def.pic || def.story) {
+    const st = el("div", "story-head");
+    if (def.pic) st.append(el("span", "pic", def.pic));
+    if (def.story) st.append(el("b", "story-t", def.story));
+    ex.append(st);
+  }
+  if (def.bank) {
+    const bank = el("div", "bank");
+    def.bank.forEach(w => bank.append(el("span", null, w)));
+    ex.append(bank);
+  }
+  const body = el("div");
+  const foot = el("div", "foot");
+  ex.append(body, foot);
+  if (def.note) ex.append(el("p", "note", def.note));
+  sec.append(ex);
+  document.getElementById("main").append(sec);
+  const a = el("a", null, `${num} · ${def.short}`);
+  a.href = `#d${num}`;
+  document.getElementById("nav").append(a);
+  return { body, foot, score, total: 0, ok: 0, def };
+}
+const setScore = d => { d.score.hidden = !d.total; d.score.textContent = `${d.ok} / ${d.total}`; d.score.classList.toggle("done", d.total > 0 && d.ok === d.total); };
+function resetBtn(d, build) {
+  const r = el("button", "btn", "Начать заново");
+  r.type = "button";
+  r.addEventListener("click", () => { d.body.innerHTML = ""; d.foot.innerHTML = ""; build(); });
+  d.foot.append(r);
+}
+function splitId(spec, fallback) {
+  const i = spec.lastIndexOf("#");
+  return i > -1 ? [spec.slice(0, i), spec.slice(i + 1)] : [spec, fallback];
+}
+function options(list, correctSet, id, d, shuf, onOk) {
+  reg(id);
+  const wrap = el("span", "choice");
+  let done = false;
+  (shuf ? shuffle(list) : list).forEach(o => {
+    const b = el("button", "opt", o);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      if (done || b.disabled) return;
+      if (correctSet.includes(o)) {
+        done = true;
+        b.classList.add("ok");
+        wrap.querySelectorAll(".opt").forEach(x => { if (x !== b) { x.classList.add("dim"); x.disabled = true; } });
+        d.ok++; setScore(d); hit(id, true);
+        if (onOk) onOk();
+      } else {
+        b.classList.add("bad", "shake");
+        b.disabled = true;
+        hit(id, false);
+      }
+    });
+    wrap.append(b);
+  });
+  return wrap;
+}
+
+/* Inline text with {{*right|wrong#id}} choices, [[ans/alt#id]] typed gaps, ^CUE^ word-formation cues */
+const TOK = /\{\{(.+?)\}\}|\[\[(.+?)\]\]|\^(.+?)\^/g;
+function inline(text, id, d, gaps, shuf) {
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  text.replace(TOK, (m, c, t, q, off) => {
+    frag.append(text.slice(last, off));
+    if (c) {
+      const [spec, gid] = splitId(c, id);
+      const raw = spec.split("|");
+      const right = raw.filter(o => o.startsWith("*")).map(o => o.slice(1));
+      frag.append(options(raw.map(o => o.replace(/^\*/, "")), right, gid, d, shuf));
+      d.total++;
+    } else if (t) {
+      const [spec, gid] = splitId(t, id);
+      const answers = spec.split("/");
+      const inp = el("input", "gap");
+      inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.id = `g${d.num}-${gaps.length}`;
+      inp.setAttribute("autocapitalize", "off"); inp.setAttribute("aria-label", "gap");
+      inp.style.width = `${Math.max(6, Math.max(...answers.map(a => a.length)) + 2)}ch`;
+      reg(gid);
+      const g = { inp, answers: answers.map(norm), show: answers[0], id: gid, ok: false };
+      gaps.push(g);
+      inp.addEventListener("input", () => inp.classList.remove("ok", "bad", "shown"));
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); d.check(); } });
+      frag.append(inp);
+      d.total++;
+    } else {
+      frag.append(el("span", "cue", q));
+    }
+    last = off + m.length;
+    return m;
+  });
+  frag.append(text.slice(last));
+  return frag;
+}
+
+const RENDER = {
+  /* sentences with inline choices and/or typed gaps */
+  gaps(d) {
+    const def = d.def;
+    const gaps = [];
+    d.check = () => {
+      gaps.forEach(g => {
+        if (g.ok) return;
+        const v = norm(g.inp.value);
+        if (!v) return;
+        g.inp.classList.remove("ok", "bad", "shown");
+        if (g.answers.includes(v)) { g.ok = true; g.inp.classList.add("ok"); g.inp.readOnly = true; d.ok++; hit(g.id, true); }
+        else { g.inp.classList.add("bad"); hit(g.id, false); }
+      });
+      setScore(d);
+    };
+    const items = def.keepOrder ? def.items : shuffle(def.items);
+    const shuf = def.shuffleOptions !== false;
+    if (def.layout === "text") {
+      items.forEach(it => { const p = el("p", "text"); p.append(inline(it.t, it.id, d, gaps, shuf)); d.body.append(p); });
+    } else {
+      const ol = el("ol", "items");
+      items.forEach(it => { const li = el("li"); li.append(inline(it.t, it.id, d, gaps, shuf)); ol.append(li); });
+      d.body.append(ol);
+    }
+    if (gaps.length) {
+      const c = el("button", "btn primary", "Проверить"); c.type = "button"; c.addEventListener("click", d.check);
+      const s = el("button", "btn", "Показать ответы"); s.type = "button";
+      s.addEventListener("click", () => gaps.forEach(g => { if (!g.ok) { g.inp.value = g.show; g.inp.classList.remove("bad"); g.inp.classList.add("shown"); } }));
+      d.foot.append(c, s);
+    }
+  },
+  /* question + option buttons; first option in o is the correct one */
+  mcq(d) {
+    const ol = el("ol", "items");
+    shuffle(d.def.items).forEach(it => {
+      const li = el("li");
+      li.append(el("p", "q", it.q));
+      const box = el("div", "mcq");
+      const why = el("p", "fix ok"); why.hidden = true;
+      if (it.why) why.append("✓ ", it.why);
+      box.append(options([...it.o], [it.o[0]], it.id, d, true, () => { if (it.why) why.hidden = false; }));
+      d.total++;
+      li.append(box, why);
+      ol.append(li);
+    });
+    d.body.append(ol);
+  },
+  /* meaning -> phrase, built from P */
+  meaning(d) {
+    const ol = el("ol", "items");
+    const pool = d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+    shuffle(pool).forEach(p => {
+      const li = el("li");
+      li.append(el("p", "q", p.en));
+      const lab = x => x.opt || x.phrase;
+      const others = [...new Set(shuffle(pool.filter(x => x.id !== p.id)).map(lab))].filter(t => t !== lab(p)).slice(0, 3);
+      const box = el("div", "mcq");
+      box.append(options([lab(p), ...others], [lab(p)], p.id, d, true));
+      d.total++;
+      li.append(box);
+      ol.append(li);
+    });
+    d.body.append(ol);
+  },
+  /* right or wrong */
+  tf(d) {
+    const ol = el("ol", "items");
+    shuffle(d.def.items).forEach(it => {
+      d.total++; reg(it.id);
+      const li = el("li");
+      li.append(el("p", "tf-line", it.t));
+      const btns = el("div", "tf-btns");
+      const fb = el("p", "fix"); fb.hidden = true;
+      let done = false;
+      [["Верно", true], ["Неверно", false]].forEach(([label, val]) => {
+        const b = el("button", "opt", label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          if (done) return;
+          done = true;
+          const correct = val === it.ok;
+          b.classList.add(correct ? "ok" : "bad");
+          btns.querySelectorAll(".opt").forEach(x => { if (x !== b) { x.classList.add("dim"); x.disabled = true; } });
+          fb.hidden = false;
+          fb.className = "fix " + (correct ? "ok" : "bad");
+          fb.innerHTML = "";
+          if (it.ok) fb.append(correct ? "Да, верно." : "Это было верно.");
+          else fb.append(correct ? "Да! Правильно: " : "Здесь ошибка. Правильно: ", el("b", null, it.fix));
+          if (it.why) fb.append(el("span", "why", " " + it.why));
+          if (correct) { d.ok++; setScore(d); }
+          hit(it.id, correct);
+        });
+        btns.append(b);
+      });
+      li.append(btns, fb);
+      ol.append(li);
+    });
+    d.body.append(ol);
+  },
+  /* word order */
+  order(d) {
+    const ol = el("ol", "items");
+    shuffle(d.def.items).forEach(it => {
+      d.total++; reg(it.id);
+      const li = el("li");
+      if (it.q) li.append(el("p", "q", it.q));
+      const wrap = el("div", "uns");
+      const target = it.s.split(" ");
+      const line = el("div", "answer-line");
+      line.setAttribute("aria-label", "Your sentence");
+      const pool = el("div", "tiles");
+      const fb = el("p", "fix"); fb.hidden = true;
+      let solved = false;
+      const mk = w => {
+        const t = el("button", "tile", w);
+        t.type = "button";
+        t.addEventListener("click", () => {
+          if (solved) return;
+          (t.parentElement === pool ? line : pool).append(t);
+          line.classList.remove("bad"); fb.hidden = true;
+        });
+        return t;
+      };
+      let order = shuffle(target);
+      if (order.join(" ") === it.s && target.length > 1) order = [...order.slice(1), order[0]];
+      order.forEach(w => pool.append(mk(w)));
+      const controls = el("div", "line");
+      const c = el("button", "btn small primary", "Проверить"); c.type = "button";
+      const sh = el("button", "btn small", "Показать ответ"); sh.type = "button";
+      c.addEventListener("click", () => {
+        if (solved) return;
+        const built = [...line.children].map(x => x.textContent).join(" ");
+        if (!built) return;
+        fb.hidden = false;
+        const alts = [it.s, ...(it.alt || [])];
+        if (alts.includes(built)) {
+          solved = true; line.classList.add("ok"); fb.className = "fix ok"; fb.textContent = "Правильно!";
+          d.ok++; setScore(d); hit(it.id, true);
+        } else if (pool.children.length) {
+          fb.className = "fix bad"; fb.textContent = "Используй все карточки.";
+        } else {
+          line.classList.add("bad"); fb.className = "fix bad"; fb.textContent = "Не совсем. Нажимай на слова, чтобы переставить, и попробуй ещё раз.";
+          hit(it.id, false);
+        }
+      });
+      sh.addEventListener("click", () => { fb.hidden = false; fb.className = "fix"; fb.innerHTML = ""; fb.append("Ответ: ", el("b", null, it.s)); });
+      controls.append(c, sh);
+      wrap.append(line, pool, controls, fb);
+      li.append(wrap);
+      ol.append(li);
+    });
+    d.body.append(ol);
+  },
+  /* translation; key = regex the answer must contain */
+  translate(d) {
+    const ol = el("ol", "items tr");
+    shuffle(d.def.items).forEach((it, i) => {
+      d.total++; reg(it.id);
+      const li = el("li");
+      li.append(el("p", "ru-line", it.ru));
+      const ta = el("textarea");
+      ta.id = `t${d.num}-${i}`; ta.rows = 1; ta.placeholder = "Напиши по-английски…"; ta.setAttribute("aria-label", "Your translation");
+      const line = el("div", "line");
+      const c = el("button", "btn small primary", "Проверить"); c.type = "button";
+      const sh = el("button", "btn small", "Показать ответ"); sh.type = "button";
+      const model = el("p", "model"); model.hidden = true;
+      let solved = false;
+      const re = new RegExp(`(^|[^a-z'])(${it.key})($|[^a-z'])`, "i");
+      const check = () => {
+        if (solved || !ta.value.trim()) return;
+        const v = norm(ta.value);
+        ta.classList.remove("ok", "bad");
+        model.hidden = false; model.innerHTML = "";
+        if (re.test(v)) {
+          solved = true; ta.classList.add("ok"); ta.readOnly = true;
+          model.append("Правильно! Ответ: ", el("b", null, it.en));
+          d.ok++; setScore(d); hit(it.id, true);
+        } else {
+          ta.classList.add("bad");
+          model.append("Нужно слово: ", el("b", null, it.hint || (byId[it.id] ? byId[it.id].phrase : "the target phrase")), ". Попробуй ещё раз.");
+          hit(it.id, false);
+        }
+      };
+      c.addEventListener("click", check);
+      ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); check(); } });
+      sh.addEventListener("click", () => { model.hidden = false; model.innerHTML = ""; model.append("Ответ: ", el("b", null, it.en)); });
+      line.append(c, sh);
+      li.append(ta, line, model);
+      ol.append(li);
+    });
+    d.body.append(ol);
+  }
+};
+
+
+/* ===== Flashcards (auto Drill 1) ===== */
+const sayText = p => (p.say || p.phrase)
+  .replace(/\([^)]*\)/g, " ").replace(/→/g, ", ").replace(/…|\.\.\./g, " ")
+  .replace(/\bsb\b/g, "someone").replace(/\bsth\b/g, "something")
+  .replace(/\s\/\s/g, " or ").replace(/^-/, "").replace(/\s+/g, " ").trim();
+let VOICE = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+    VOICE = vs.find(v => /en[-_]GB/i.test(v.lang) && /google|natural|online|serena|daniel|kate/i.test(v.name))
+      || vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  } catch (e) { VOICE = null; }
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+let SPEAK_RATE = 0.9;
+function speak(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (VOICE) u.voice = VOICE;
+    u.lang = VOICE ? VOICE.lang : "en-GB";
+    u.rate = SPEAK_RATE;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const HAS_TTS = typeof window !== "undefined" && "speechSynthesis" in window;
+
+RENDER.cards = function (d) {
+  let deck = P.map(p => p.id), pos = 0, flipped = false, ruFirst = false, known = 0, auto = false;
+  d.total = deck.length;
+  const box = el("div", "fc");
+  const tools = el("div", "fc-tools");
+  const mk = (txt, title) => { const b = el("button", "btn ghost", txt); b.type = "button"; if (title) b.title = title; return b; };
+  const bShuf = mk("Перемешать"), bDir = mk("Сначала цифры"), bAuto = mk("Автозвук: выкл");
+  tools.append(bShuf, bDir);
+  if (HAS_TTS) tools.append(bAuto);
+  const flip = el("div", "flip" + (P.some(p => p.av) ? " has-pic" : "")); flip.tabIndex = 0; flip.setAttribute("role", "button");
+  const inner = el("div", "flip-in");
+  const front = el("div", "face front"), back = el("div", "face back");
+  inner.append(front, back); flip.append(inner);
+  const nav = el("div", "fc-nav");
+  const bPrev = mk("‹"), bNext = mk("›"), count = el("span", "fc-count");
+  bPrev.setAttribute("aria-label", "previous"); bNext.setAttribute("aria-label", "next");
+  nav.append(bPrev, count, bNext);
+  const rate = el("div", "fc-rate");
+  const bAgain = el("button", "btn again", "Ещё раз"), bKnow = el("button", "btn know", "Знаю ✓");
+  bAgain.type = bKnow.type = "button";
+  rate.append(bAgain, bKnow);
+  const done = el("div", "fc-done");
+  box.append(tools, flip, nav, rate, done);
+  d.body.append(box);
+
+  const face = (node, p, en) => {
+    node.innerHTML = "";
+    if (p.av && typeof avatarSVG === "function") node.append(picEl(p, "pic fc-pic"));
+    if (en) {
+      node.append(el("div", "fc-word", p.phrase));
+      if (p.past) node.append(el("div", "fc-past", `прошедшее время: ${p.past}`));
+      if (HAS_TTS) {
+        const s = el("button", "speak", "🔊"); s.type = "button"; s.setAttribute("aria-label", "listen");
+        s.addEventListener("click", e => { e.stopPropagation(); speak(sayText(p)); });
+        node.append(s);
+      }
+    } else {
+      node.append(el("div", "fc-ru", p.ru));
+      if (p.en) node.append(el("div", "fc-def", p.en));
+    }
+    node.append(el("div", "fc-hint", "нажми, чтобы перевернуть"));
+  };
+  function show() {
+    done.innerHTML = "";
+    const left = deck.length > 0;
+    [flip, nav, rate].forEach(x => x.hidden = !left);
+    if (!left) {
+      done.append(el("p", null, `Все ${P.length} карточек пройдены! Теперь переходи к заданию 2.`));
+      const r = mk("Пройти карточки ещё раз"); r.addEventListener("click", () => { deck = P.map(p => p.id); known = 0; d.ok = 0; setScore(d); pos = 0; show(); });
+      done.append(r);
+      return;
+    }
+    pos = (pos + deck.length) % deck.length;
+    const p = byId[deck[pos]];
+    flipped = false; flip.classList.remove("on");
+    face(front, p, !ruFirst); face(back, p, ruFirst);
+    count.textContent = `${pos + 1} / ${deck.length}`;
+    if (auto && !ruFirst) speak(sayText(p));
+  }
+  function turn() {
+    flipped = !flipped; flip.classList.toggle("on", flipped);
+    if (auto && ruFirst && flipped) speak(sayText(byId[deck[pos]]));
+  }
+  flip.addEventListener("click", turn);
+  flip.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); turn(); }
+    else if (e.key === "ArrowRight") { pos++; show(); }
+    else if (e.key === "ArrowLeft") { pos--; show(); }
+  });
+  bPrev.addEventListener("click", () => { pos--; show(); });
+  bNext.addEventListener("click", () => { pos++; show(); });
+  bShuf.addEventListener("click", () => { deck = shuffle(deck); pos = 0; show(); });
+  bDir.addEventListener("click", () => { ruFirst = !ruFirst; bDir.textContent = ruFirst ? "Сначала слово" : "Сначала цифры"; show(); });
+  bAuto.addEventListener("click", () => { auto = !auto; bAuto.textContent = `Автозвук: ${auto ? "вкл" : "выкл"}`; if (auto) show(); });
+  bKnow.addEventListener("click", () => { deck.splice(pos, 1); known++; d.ok = known; setScore(d); show(); });
+  bAgain.addEventListener("click", () => { const id = deck.splice(pos, 1)[0]; deck.push(id); if (pos >= deck.length - 1 && deck.length > 1) pos = deck.length - 1; show(); });
+  show();
+};
+
+
+/* ===== Beginner drills: match pairs, listen and choose ===== */
+RENDER.match = function (d) {
+  const ids = d.def.ids || P.map(p => p.id);
+  const size = d.def.size || 6;
+  const groups = [];
+  const sh = shuffle(ids);
+  for (let i = 0; i < sh.length; i += size) groups.push(sh.slice(i, i + size));
+  if (groups.length > 1 && groups[groups.length - 1].length < 3) { const last = groups.pop(); groups[groups.length - 1].push(...last); }
+  groups.forEach((g, gi) => {
+    const box = el("div", "match");
+    if (groups.length > 1) box.append(el("p", "match-n", `Часть ${gi + 1} из ${groups.length}`));
+    const cols = el("div", "match-cols");
+    const L = el("div", "match-col"), Rc = el("div", "match-col");
+    let sel = null;
+    const mkb = (id, txt, side) => {
+      const b = el("button", "opt pair", txt); b.type = "button"; b.dataset.id = id; b.dataset.side = side;
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        if (!sel || sel.dataset.side === side) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+        const a = sel; sel = null; a.classList.remove("sel");
+        if (a.dataset.id === b.dataset.id) {
+          [a, b].forEach(x => { x.classList.add("ok"); x.disabled = true; });
+          d.ok++; setScore(d); hit(id, true);
+        } else {
+          [a, b].forEach(x => { x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake", "wrong"); setTimeout(() => x.classList.remove("wrong"), 600); });
+          hit(a.dataset.side === "en" ? a.dataset.id : b.dataset.id, false);
+        }
+      });
+      return b;
+    };
+    shuffle(g).forEach(id => { reg(id); d.total++; L.append(mkb(id, byId[id].phrase, "en")); });
+    shuffle(g).forEach(id => Rc.append(mkb(id, byId[id].ru, "ru")));
+    cols.append(L, Rc); box.append(cols); d.body.append(box);
+  });
+};
+RENDER.listen = function (d) {
+  const ol = el("ol", "items");
+  const pool = d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+  shuffle(pool).forEach(p => {
+    const li = el("li");
+    const q = el("div", "listen-q");
+    if (HAS_TTS) {
+      const s = el("button", "speak", "🔊"); s.type = "button"; s.setAttribute("aria-label", "слушать");
+      s.addEventListener("click", () => speak(sayText(p)));
+      q.append(s);
+      const w = el("button", "btn small ghost", "показать слово"); w.type = "button";
+      w.addEventListener("click", () => { w.replaceWith(el("b", "listen-word", p.phrase)); });
+      q.append(w);
+    } else q.append(el("b", "listen-word", p.phrase));
+    li.append(q);
+    const others = [...new Set(shuffle(pool.filter(x => x.id !== p.id)).map(x => x.ru))].filter(t => t !== p.ru).slice(0, 3);
+    const box = el("div", "mcq");
+    box.append(options([p.ru, ...others], [p.ru], p.id, d, true));
+    d.total++;
+    li.append(box); ol.append(li);
+  });
+  d.body.append(ol);
+};
+
+/* ===== Grammar: rule sheet and sort-into-baskets ===== */
+RENDER.rule = function (d) {
+  const box = el("div", "rule");
+  d.def.blocks.forEach(bl => {
+    const b = el("div", "rule-b" + (bl.warn ? " warn" : ""));
+    b.append(el("h4", null, bl.h));
+    bl.lines.forEach(ln => {
+      const row = el("p", "rule-l");
+      if (Array.isArray(ln)) {
+        const en = el("span", "rule-en"); en.innerHTML = ln[0].replace(/\*(.+?)\*/g, "<mark>$1</mark>");
+        row.append(en);
+        if (ln[1]) row.append(el("span", "rule-ru", ln[1]));
+      } else row.append(ln);
+      b.append(row);
+    });
+    box.append(b);
+  });
+  d.body.append(box);
+  d.foot.hidden = true;
+};
+RENDER.sort = function (d) {
+  const bk = d.def.buckets;
+  const ol = el("ol", "items");
+  shuffle(d.def.items).forEach(it => {
+    d.total++; reg(it.id);
+    const li = el("li");
+    li.append(el("p", "tf-line", it.t));
+    const btns = el("div", "tf-btns sort-btns");
+    const fb = el("p", "fix"); fb.hidden = true;
+    let done = false;
+    bk.forEach((label, i) => {
+      const b = el("button", "opt", label); b.type = "button";
+      b.addEventListener("click", () => {
+        if (done || b.disabled) return;
+        if (i === it.b) {
+          done = true; b.classList.add("ok");
+          btns.querySelectorAll(".opt").forEach(x => { if (x !== b) { x.classList.add("dim"); x.disabled = true; } });
+          d.ok++; setScore(d); hit(it.id, true);
+          if (it.why) { fb.hidden = false; fb.className = "fix ok"; fb.textContent = "✓ " + it.why; }
+        } else {
+          b.classList.add("bad", "shake"); b.disabled = true; hit(it.id, false);
+          if (it.why) { fb.hidden = false; fb.className = "fix bad"; fb.textContent = "Подсказка: " + it.why; }
+        }
+      });
+      btns.append(b);
+    });
+    li.append(btns, fb); ol.append(li);
+  });
+  d.body.append(ol);
+};
+
+/* ===== Picture people (appearance words). p.av = { ...options } → SVG ===== */
+const AV_HAIR = { blond: "#EFC75E", red: "#C9532F", brown: "#7A4A26", fair: "#E3D3A0", dark: "#2B2220", grey: "#A7A7A7", white: "#E8E8E8" };
+function avatarSVG(o) {
+  o = Object.assign({ build: "normal", hair: "short", hc: "brown", face: "oval", age: "adult", height: 1, shirt: "#E07A5F" }, o || {});
+  const skin = o.tan ? "#A86B3C" : "#F2C9A0", ink = "#33302E";
+  const hc = AV_HAIR[o.hc] || o.hc;
+  const B = { skinny: [11, 10, 10, 4], thin: [13, 12, 12, 5], slim: [15, 14, 14, 5], normal: [17, 16, 16, 6], wellbuilt: [21, 19, 17, 8], plump: [19, 27, 20, 7], fat: [23, 35, 25, 9], heavy: [26, 29, 25, 9], broad: [29, 19, 15, 7] }[o.build];
+  const [sw, bw, ww, aw] = B;
+  const F = { oval: [19, 22], round: [23, 22], thin: [15, 24] }[o.face];
+  const [rx, ry] = F, cy = 46, top = cy - ry;
+  let back = "", front = "", extra = "";
+  const scale = o.age === "child" ? 0.62 : o.age === "teen" ? 0.82 : o.height;
+  // ---- hair
+  const cap = `<path d="M${60 - rx - 1},${cy} Q${60 - rx},${top - 6} 60,${top - 4} Q${60 + rx},${top - 6} ${60 + rx + 1},${cy} Q${60 + rx - 3},${top + 9} 60,${top + 8} Q${60 - rx + 3},${top + 9} ${60 - rx - 1},${cy}Z" fill="${hc}"/>`;
+  const sides = y => `<path d="M${60 - rx - 4},${top + 6} Q60,${top - 10} ${60 + rx + 4},${top + 6} L${60 + rx + 4},${y} L${60 - rx - 4},${y}Z" fill="${hc}"/>`;
+  if (o.hair === "short") front = cap;
+  if (o.hair === "spiky") { let pts = `${60 - rx - 1},${cy - 4} `; for (let i = 0; i <= 6; i++) { const x = 60 - rx + (2 * rx) * i / 6; pts += `${x},${top + 6} ${x + rx / 6},${top - 9 - (i % 2) * 3} `; } pts += `${60 + rx + 1},${cy - 4} ${60 + rx - 2},${top + 9} ${60 - rx + 2},${top + 9}`; front = `<polygon points="${pts}" fill="${hc}"/>`; }
+  if (o.hair === "straight") { back = sides(60); front = cap; }
+  if (o.hair === "shoulder") { back = sides(76); front = cap; }
+  if (o.hair === "long") { back = sides(104); front = cap; }
+  if (o.hair === "wavy") { back = `<path d="M${60 - rx - 4},${top + 6} Q60,${top - 10} ${60 + rx + 4},${top + 6} Q${60 + rx + 10},${cy + 8} ${60 + rx + 3},${cy + 18} Q${60 + rx + 11},${cy + 28} ${60 + rx + 4},${cy + 38} L${60 - rx - 4},${cy + 38} Q${60 - rx - 11},${cy + 28} ${60 - rx - 3},${cy + 18} Q${60 - rx - 10},${cy + 8} ${60 - rx - 4},${top + 6}Z" fill="${hc}"/>`; front = cap; }
+  if (o.hair === "curly") { let c = ""; for (let a = -200; a <= 20; a += 22) { const r = a * Math.PI / 180; c += `<circle cx="${60 + Math.cos(r) * (rx + 2)}" cy="${cy + Math.sin(r) * (ry + 1)}" r="7" fill="${hc}"/>`; } for (const s of [-1, 1]) c += `<circle cx="${60 + s * (rx + 4)}" cy="${cy + 10}" r="6.5" fill="${hc}"/><circle cx="${60 + s * (rx + 3)}" cy="${cy + 20}" r="6" fill="${hc}"/>`; back = c; front = `<circle cx="52" cy="${top + 3}" r="6" fill="${hc}"/><circle cx="60" cy="${top + 1}" r="6" fill="${hc}"/><circle cx="68" cy="${top + 3}" r="6" fill="${hc}"/>`; }
+  if (o.hair === "pigtails") { back = `<circle cx="${60 - rx - 9}" cy="${cy}" r="8" fill="${hc}"/><circle cx="${60 + rx + 9}" cy="${cy}" r="8" fill="${hc}"/><path d="M${60 - rx - 11},${cy + 4} q-2,14 3,22" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${60 + rx + 11},${cy + 4} q2,14 -3,22" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/>`; front = cap + `<circle cx="${60 - rx - 2}" cy="${cy - 3}" r="2.6" fill="#E85D9A"/><circle cx="${60 + rx + 2}" cy="${cy - 3}" r="2.6" fill="#E85D9A"/>`; }
+  if (o.hair === "bald") front = `<ellipse cx="${60 - 6}" cy="${top + 6}" rx="6" ry="3" fill="#fff" opacity=".55"/>` + (o.fringe ? `<path d="M${60 - rx},${cy - 2} q-2,8 2,12 M${60 + rx},${cy - 2} q2,8 -2,12" stroke="${hc}" stroke-width="5" fill="none"/>` : "");
+  // ---- face
+  let eyes, mouth = `<path d="M54,${cy + 10} Q60,${cy + 15} 66,${cy + 10}" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  eyes = `<circle cx="53" cy="${cy + 1}" r="2.2" fill="${ink}"/><circle cx="67" cy="${cy + 1}" r="2.2" fill="${ink}"/>`;
+  if (o.look === "cute") { eyes = `<circle cx="52.5" cy="${cy + 1}" r="4" fill="${ink}"/><circle cx="67.5" cy="${cy + 1}" r="4" fill="${ink}"/><circle cx="54" cy="${cy - .5}" r="1.4" fill="#fff"/><circle cx="69" cy="${cy - .5}" r="1.4" fill="#fff"/>`; extra += `<circle cx="${60 - rx + 5}" cy="${cy + 8}" r="3.5" fill="#F29BA6" opacity=".7"/><circle cx="${60 + rx - 5}" cy="${cy + 8}" r="3.5" fill="#F29BA6" opacity=".7"/>`; mouth = `<path d="M56,${cy + 10} Q60,${cy + 14} 64,${cy + 10}" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`; }
+  if (o.look === "pretty") { eyes += `<path d="M49,${cy - 2} l-2,-2 M51,${cy - 3} l-1,-3 M71,${cy - 2} l2,-2 M69,${cy - 3} l1,-3" stroke="${ink}" stroke-width="1.4"/>`; mouth = `<ellipse cx="60" cy="${cy + 12}" rx="4" ry="2.2" fill="#D9475B"/>`; }
+  if (o.look === "ugly") { eyes = `<circle cx="53" cy="${cy}" r="3.4" fill="${ink}"/><circle cx="67" cy="${cy + 2}" r="1.6" fill="${ink}"/><path d="M48,${cy - 5} L58,${cy - 3} M62,${cy - 3} L72,${cy - 6}" stroke="${ink}" stroke-width="2.4"/>`; extra += `<ellipse cx="60" cy="${cy + 6}" rx="4.5" ry="5" fill="#E4A87F"/><circle cx="${60 + rx - 6}" cy="${cy + 9}" r="1.6" fill="#7A4A26"/>`; mouth = `<path d="M53,${cy + 13} l4,-2 l3,2 l3,-2 l4,2" stroke="${ink}" stroke-width="2" fill="none"/>`; }
+  if (o.freckles) for (const [x, y] of [[-9, 6], [-12, 8], [-7, 9], [9, 6], [12, 8], [7, 9], [-10, 11], [10, 11]]) extra += `<circle cx="${60 + x}" cy="${cy + y}" r="1.1" fill="#B5652D"/>`;
+  if (o.scar) extra += `<path d="M${64},${cy - 9} L${72},${cy + 6}" stroke="#B23A3A" stroke-width="2"/><path d="M65,${cy - 5} l4,-2 M67,${cy - 1} l4,-2 M69,${cy + 3} l4,-2" stroke="#B23A3A" stroke-width="1.3"/>`;
+  if (o.beard) extra += `<path d="M${60 - rx + 1},${cy + 2} Q60,${cy + ry + 18} ${60 + rx - 1},${cy + 2} Q${60 + rx - 6},${cy + 17} 60,${cy + 15} Q${60 - rx + 6},${cy + 17} ${60 - rx + 1},${cy + 2}Z" fill="${hc}"/>`;
+  if (o.moustache || o.beard) extra += `<path d="M51,${cy + 9} Q55,${cy + 4} 60,${cy + 7} Q65,${cy + 4} 69,${cy + 9} Q60,${cy + 11} 51,${cy + 9}Z" fill="${hc}"/>`;
+  if (o.wrinkles) extra += `<path d="M52,${top + 10} q8,-2 16,0 M53,${top + 14} q7,-2 14,0" stroke="#B88A6A" stroke-width="1.2" fill="none"/><path d="M${60 - rx + 3},${cy + 4} l3,2 M${60 + rx - 3},${cy + 4} l-3,2" stroke="#B88A6A" stroke-width="1.2"/>`;
+  if (o.glasses) extra += `<circle cx="53" cy="${cy + 1}" r="5" fill="none" stroke="${ink}" stroke-width="1.6"/><circle cx="67" cy="${cy + 1}" r="5" fill="none" stroke="${ink}" stroke-width="1.6"/><path d="M58,${cy + 1} h4" stroke="${ink}" stroke-width="1.6"/>`;
+  // ---- body
+  const torso = `<path d="M${60 - sw},72 Q${60 - bw},92 ${60 - ww},112 L${60 + ww},112 Q${60 + bw},92 ${60 + sw},72Z" fill="${o.shirt}"/>`;
+  const arms = `<path d="M${60 - sw + 2},75 L${60 - sw - 5 - (bw > 25 ? 6 : 0)},108 M${60 + sw - 2},75 L${60 + sw + 5 + (bw > 25 ? 6 : 0)},108" stroke="${skin}" stroke-width="${aw}" stroke-linecap="round"/>` + (o.build === "wellbuilt" ? `<circle cx="${60 - sw - 1}" cy="84" r="5.5" fill="${skin}"/><circle cx="${60 + sw + 1}" cy="84" r="5.5" fill="${skin}"/>` : "");
+  const lw = Math.max(5, ww - 3);
+  const legs = `<rect x="${60 - lw - 2}" y="110" width="${lw}" height="42" rx="3" fill="#3E5A8A"/><rect x="62" y="110" width="${lw}" height="42" rx="3" fill="#3E5A8A"/><ellipse cx="${60 - lw / 2 - 3}" cy="153" rx="${lw / 2 + 3}" ry="3" fill="${ink}"/><ellipse cx="${62 + lw / 2 + 1}" cy="153" rx="${lw / 2 + 3}" ry="3" fill="${ink}"/>`;
+  const neck = `<rect x="56" y="${cy + ry - 4}" width="8" height="${72 - (cy + ry - 4) + 2}" fill="${skin}"/>`;
+  const head = `<ellipse cx="60" cy="${cy}" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${60 - rx}" cy="${cy + 2}" rx="3" ry="5" fill="${skin}"/><ellipse cx="${60 + rx}" cy="${cy + 2}" rx="3" ry="5" fill="${skin}"/>`;
+  if (o.cane) extra += "";
+  let fig;
+  if (o.age === "baby") {
+    fig = `<g transform="translate(0,52)"><ellipse cx="60" cy="88" rx="20" ry="16" fill="#9ED1E8"/><circle cx="44" cy="86" r="5" fill="${skin}"/><circle cx="76" cy="86" r="5" fill="${skin}"/><circle cx="50" cy="101" r="6" fill="${skin}"/><circle cx="70" cy="101" r="6" fill="${skin}"/><circle cx="60" cy="55" r="22" fill="${skin}"/><path d="M60,33 q-6,-6 0,-9 q4,3 -1,6" stroke="${AV_HAIR.brown}" stroke-width="2.4" fill="none"/><circle cx="53" cy="55" r="2.6" fill="${ink}"/><circle cx="67" cy="55" r="2.6" fill="${ink}"/><circle cx="60" cy="65" r="4" fill="#F3B23C"/><circle cx="60" cy="65" r="1.6" fill="#fff"/><circle cx="46" cy="61" r="3" fill="#F29BA6" opacity=".6"/><circle cx="74" cy="61" r="3" fill="#F29BA6" opacity=".6"/></g>`;
+  } else {
+    const cane = o.cane ? `<path d="M${60 + sw + 9},106 L${60 + sw + 12},154" stroke="#7A4A26" stroke-width="3" stroke-linecap="round"/><path d="M${60 + sw + 9},106 q-1,-6 -6,-4" stroke="#7A4A26" stroke-width="3" fill="none" stroke-linecap="round"/>` : "";
+    fig = `<g transform="translate(60,155) scale(${scale}) translate(-60,-155)">${back}${legs}${torso}${arms}${cane}${neck}${head}${eyes}${mouth}${extra}${front}</g>`;
+  }
+  let ruler = "";
+  if (o.ruler) { ruler = `<path d="M10,14 V155" stroke="#9AA7B4" stroke-width="1.5"/>`; for (let y = 155; y >= 14; y -= 14) ruler += `<path d="M10,${y} h6" stroke="#9AA7B4" stroke-width="1.5"/>`; }
+  const bwid = o.badge ? 12 + o.badge.length * 7.2 : 0;
+  const badge = o.badge ? `<rect x="${116 - bwid}" y="4" width="${bwid}" height="20" rx="10" fill="#2A55C9"/><text x="${116 - bwid / 2}" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">${o.badge}</text>` : "";
+  return `<svg viewBox="${o.portrait ? "24 10 72 72" : "0 0 120 160"}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">${o.portrait ? "" : '<path d="M8,155 H112" stroke="#C9D2C9" stroke-width="2"/>'}${ruler}${fig}${o.portrait ? "" : badge}</svg>`;
+}
+const picEl = (p, cls) => { const d = el("div", cls || "pic"); d.innerHTML = avatarSVG(p.av); return d; };
+RENDER.pic = function (d) {
+  const ol = el("ol", "items");
+  const pool = (d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P).filter(p => p.av);
+  shuffle(pool).forEach(p => {
+    const li = el("li");
+    li.append(picEl(p, "pic q-pic"));
+    const others = shuffle(pool.filter(x => x.id !== p.id)).map(x => x.phrase).slice(0, 3);
+    const box = el("div", "mcq");
+    box.append(options([p.phrase, ...others], [p.phrase], p.id, d, true));
+    d.total++;
+    li.append(box); ol.append(li);
+  });
+  d.body.append(ol);
+};
+/* auto drills built from P */
+RENDER.ru2en = function (d) {
+  const pool = d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+  d.def = Object.assign({}, d.def, { items: pool.map(p => ({ id: p.id, q: p.ru, o: [p.phrase, ...shuffle(pool.filter(x => x.id !== p.id)).slice(0, 3).map(x => x.phrase)] })) });
+  RENDER.mcq(d);
+};
+RENDER.en2ru = function (d) {
+  const pool = d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+  d.def = Object.assign({}, d.def, { items: pool.map(p => ({ id: p.id, q: p.phrase, o: [p.ru, ...shuffle(pool.filter(x => x.id !== p.id)).slice(0, 3).map(x => x.ru)] })) });
+  RENDER.mcq(d);
+};
+RENDER.letters = function (d) {
+  const pool = (d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P).filter(p => !/\s/.test(p.spell || p.phrase));
+  d.def = Object.assign({}, d.def, { items: pool.map(p => ({ id: p.id, q: p.ru, s: (p.spell || p.phrase).split("").join(" ") })) });
+  RENDER.order(d);
+};
+RENDER.write = function (d) {
+  const pool = d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+  d.def = Object.assign({}, d.def, { items: pool.map(p => ({ id: p.id, t: `${p.ru} — [[${p.ans || p.phrase}]]` })) });
+  RENDER.gaps(d);
+};
+
+/* ===== Number drills. META.kind = "card" | "ord" ===== */
+const KIND = META.kind || "card";
+const poolOf = d => d.def.ids ? P.filter(p => d.def.ids.includes(p.id)) : P;
+const idOf = n => (KIND === "ord" ? "o" : "n") + n;
+function speakBtn(text) {
+  const s = el("button", "speak", "🔊"); s.type = "button"; s.setAttribute("aria-label", "слушать");
+  s.addEventListener("click", () => speak(text));
+  return s;
+}
+function mcqList(d, items) {
+  /* items: {id, q (string|node), o:[right, ...wrong], why} */
+  const ol = el("ol", "items");
+  shuffle(items).forEach(it => {
+    const li = el("li");
+    const q = el("div", "q");
+    if (typeof it.q === "string") q.textContent = it.q; else q.append(it.q);
+    li.append(q);
+    const box = el("div", "mcq");
+    const why = el("p", "fix ok"); why.hidden = true;
+    if (it.why) why.append("✓ ", it.why);
+    box.append(options([...new Set(it.o)], [it.o[0]], it.id, d, true, () => { if (it.why) why.hidden = false; }));
+    d.total++;
+    li.append(box, why); ol.append(li);
+  });
+  d.body.append(ol);
+}
+
+/* word → digits */
+RENDER.w2d = function (d) {
+  const pool = poolOf(d);
+  mcqList(d, pool.map(p => ({ id: p.id, q: p.phrase, o: [p.ru, ...confusers(p.n, KIND, pool).map(n => dig(n, KIND))] })));
+  d.body.querySelectorAll(".q").forEach(q => q.classList.add("big-word"));
+};
+/* digits → word */
+RENDER.d2w = function (d) {
+  const pool = poolOf(d);
+  mcqList(d, pool.map(p => ({ id: p.id, q: p.ru, o: [p.phrase, ...confusers(p.n, KIND, pool).map(n => lab(n, KIND))] })));
+  d.body.querySelectorAll(".q").forEach(q => q.classList.add("big-num"));
+};
+/* listen → digits */
+RENDER.hear = function (d) {
+  const pool = poolOf(d);
+  mcqList(d, pool.map(p => {
+    const q = el("div", "listen-q");
+    if (HAS_TTS) {
+      q.append(speakBtn(p.phrase));
+      const w = el("button", "btn small ghost", "показать слово"); w.type = "button";
+      w.addEventListener("click", () => w.replaceWith(el("b", "listen-word", p.phrase)));
+      q.append(w);
+    } else q.append(el("b", "listen-word", p.phrase));
+    return { id: p.id, q, o: [p.ru, ...confusers(p.n, KIND, pool).map(n => dig(n, KIND))] };
+  }));
+};
+/* typed answers: digits from audio, or word from digits */
+function typedList(d, items, placeholder) {
+  /* items: {id, q: node, ans: [..], show} */
+  const ol = el("ol", "items");
+  const rows = [];
+  shuffle(items).forEach((it, i) => {
+    const li = el("li"); li.className = "typed-row";
+    li.append(it.q);
+    const inp = el("input", "gap");
+    inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false; inp.placeholder = placeholder;
+    inp.setAttribute("autocapitalize", "off"); inp.setAttribute("aria-label", "ответ");
+    if (it.numeric) inp.inputMode = KIND === "ord" ? "text" : "numeric";
+    inp.style.width = `${Math.max(7, it.show.length + 3)}ch`;
+    reg(it.id);
+    const r = { inp, it, ok: false };
+    rows.push(r);
+    inp.addEventListener("input", () => inp.classList.remove("ok", "bad", "shown"));
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); d.check(); } });
+    li.append(inp); ol.append(li);
+    d.total++;
+  });
+  d.check = () => {
+    rows.forEach(r => {
+      if (r.ok) return;
+      const v = norm(r.inp.value).replace(/\s*-\s*/g, "-");
+      if (!v) return;
+      r.inp.classList.remove("ok", "bad", "shown");
+      if (r.it.ans.map(a => norm(a)).includes(v)) { r.ok = true; r.inp.classList.add("ok"); r.inp.readOnly = true; d.ok++; hit(r.it.id, true); }
+      else { r.inp.classList.add("bad"); hit(r.it.id, false); }
+    });
+    setScore(d);
+  };
+  d.body.append(ol);
+  const c = el("button", "btn primary", "Проверить"); c.type = "button"; c.addEventListener("click", d.check);
+  const s = el("button", "btn", "Показать ответы"); s.type = "button";
+  s.addEventListener("click", () => rows.forEach(r => { if (!r.ok) { r.inp.value = r.it.show; r.inp.classList.remove("bad"); r.inp.classList.add("shown"); } }));
+  d.foot.append(c, s);
+}
+/* dictation: hear a number, type it in digits. def.random = [from, to, count] adds new random numbers each time */
+RENDER.dict = function (d) {
+  let nums = poolOf(d).map(p => p.n);
+  if (d.def.count) nums = shuffle(nums).slice(0, d.def.count);
+  if (d.def.random) {
+    const [a, b, k] = d.def.random;
+    const set = new Set(nums);
+    let guard = 0;
+    while (set.size < nums.length + k && guard++ < 500) set.add(rnd(a, b));
+    nums = [...set];
+  }
+  typedList(d, nums.map(n => {
+    const q = el("span", "listen-q");
+    const w = lab(n, KIND);
+    if (HAS_TTS) {
+      q.append(speakBtn(w));
+      const b = el("button", "btn small ghost", "показать"); b.type = "button";
+      b.addEventListener("click", () => b.replaceWith(el("b", "listen-word", w)));
+      q.append(b);
+    } else q.append(el("b", "listen-word", w));
+    const ans = KIND === "ord" ? [oDig(n), String(n), n + "th"].filter((x, i) => i < 2) : [String(n)];
+    return { id: idOf(n), q, ans, show: dig(n, KIND), numeric: true };
+  }), KIND === "ord" ? "21st" : "цифрами");
+};
+/* digits → type the word. def.random adds random numbers */
+RENDER.spellw = function (d) {
+  let nums = poolOf(d).map(p => p.n);
+  if (d.def.count) nums = shuffle(nums).slice(0, d.def.count);
+  if (d.def.random) {
+    const [a, b, k] = d.def.random;
+    const set = new Set(nums); let guard = 0;
+    while (set.size < nums.length + k && guard++ < 500) set.add(rnd(a, b));
+    nums = [...set];
+  }
+  typedList(d, nums.map(n => {
+    const q = el("span", "num-q", dig(n, KIND));
+    const w = lab(n, KIND);
+    return { id: idOf(n), q, ans: altAns(w).split("/"), show: w };
+  }), "словами");
+};
+/* is it spelled right? */
+RENDER.spellTF = function (d) {
+  const pool = poolOf(d).filter(p => misspell(p.phrase));
+  const items = shuffle(pool).map((p, i) => {
+    const bad = i % 2 === 0;
+    return { id: p.id, t: `${p.ru} — ${bad ? misspell(p.phrase) : p.phrase}`, ok: !bad, fix: p.phrase };
+  });
+  d.def = Object.assign({}, d.def, { items });
+  RENDER.tf(d);
+};
+/* little sums (cardinals) */
+RENDER.math = function (d) {
+  const [lo, hi] = d.def.range, k = d.def.count || 10;
+  const items = [], seen = new Set();
+  let guard = 0;
+  while (items.length < k && guard++ < 1000) {
+    const res = rnd(Math.max(lo, 1), hi);
+    let a, b, sign;
+    if (d.def.tens) { a = 10 * rnd(1, res / 10); if (a > res) continue; b = res - a; sign = "+"; if (b % 10) continue; if (!b) continue; }
+    else if (Math.random() < .6) { a = rnd(0, res); b = res - a; sign = "+"; }
+    else { a = rnd(res, Math.min(hi, res + 30)); b = a - res; sign = "−"; }
+    const key = `${a}${sign}${b}`; if (seen.has(key)) continue; seen.add(key);
+    const say = `${nWord(a)} ${sign === "+" ? "plus" : "minus"} ${nWord(b)}`;
+    const q = el("span", null); q.append(el("span", "math", `${say} = ?`));
+    const wrong = confusers(res, "card", P.length ? P : numP([res + 1, res + 2, res - 1].filter(x => x >= 0), "card")).map(n => nWord(n));
+    items.push({ id: idOf(res), q, o: [nWord(res), ...wrong] });
+  }
+  mcqList(d, items);
+};
+/* what comes next? */
+RENDER.next = function (d) {
+  const [lo, hi] = d.def.range, step = d.def.step || 1, k = d.def.count || 8;
+  const items = [], seen = new Set(); let guard = 0;
+  while (items.length < k && guard++ < 500) {
+    const start = lo + step * rnd(0, Math.floor((hi - lo) / step) - 3);
+    if (seen.has(start)) continue; seen.add(start);
+    const seq = [0, 1, 2].map(i => start + i * step), ans = start + 3 * step;
+    if (ans > hi) continue;
+    const pool = P.map(p => p.n).filter(n => n !== ans);
+    const wrong = shuffle([ans + step, ans - 2 * step, ...confusers(ans, KIND, P)].filter(n => n !== ans && n > (KIND === "ord" ? 0 : -1) && n <= 100));
+    items.push({ id: idOf(ans), q: seq.map(n => lab(n, KIND)).join(", ") + ", …", o: [lab(ans, KIND), ...[...new Set(wrong)].slice(0, 3)].map(x => typeof x === "number" ? lab(x, KIND) : x) });
+  }
+  mcqList(d, items);
+};
+/* ordinal suffix st / nd / rd / th */
+RENDER.suffix = function (d) {
+  let nums = poolOf(d).map(p => p.n);
+  if (d.def.random) { const [a, b, k] = d.def.random; const s = new Set(nums); let g = 0; while (s.size < nums.length + k && g++ < 500) s.add(rnd(a, b)); nums = [...s]; }
+  const all = ["st", "nd", "rd", "th"];
+  mcqList(d, nums.map(n => ({ id: idOf(n), q: `${n}__  (${oWord(n)})`, o: [oSuf(n), ...all.filter(x => x !== oSuf(n))],
+    why: n % 100 >= 11 && n % 100 <= 13 ? `${n}th — у 11, 12, 13 всегда th.` : null })));
+};
+/* dates and places: ordinal in a sentence */
+const MONTHS = [["January", "января"], ["February", "февраля"], ["March", "марта"], ["April", "апреля"], ["May", "мая"], ["June", "июня"], ["July", "июля"], ["August", "августа"], ["September", "сентября"], ["October", "октября"], ["November", "ноября"], ["December", "декабря"]];
+RENDER.dates = function (d) {
+  const pool = poolOf(d);
+  const T = [
+    n => [`Мой день рождения ${n} ${MONTHS[n % 12][1]}.`, `My birthday is on the ___ of ${MONTHS[n % 12][0]}.`],
+    n => [`Он живёт на ${rOrd(n).replace(/ый$|ой$|ий$/, m => ({ "ый": "ом", "ой": "ом", "ий": "ьем" })[m])} этаже.`, `He lives on the ___ floor.`],
+    n => [`Сегодня ${n} ${MONTHS[(n + 5) % 12][1]}.`, `Today is the ___ of ${MONTHS[(n + 5) % 12][0]}.`],
+    n => [`Она пришла ${rOrd(n).replace(/ый$|ой$|ий$/, m => ({ "ый": "ой", "ой": "ой", "ий": "ьей" })[m])}.`, `She came ___.`],
+    n => [`Это мой ${rOrd(n)} урок английского.`, `It's my ___ English lesson.`]
+  ];
+  const items = pool.map((p, i) => {
+    const n = p.n;
+    const f = n > 31 ? T[[1, 4][i % 2]] : T[i % T.length];
+    const [ru, en] = f(n);
+    const q = el("span"); q.append(el("span", "ru-line", ru), el("br"), el("span", "en-line", en));
+    const wrong = [nWord(n), misspell(p.phrase) || oWord(n + 1), oWord(confusers(n, "ord", pool)[0] || n + 2)];
+    return { id: p.id, q, o: [p.phrase, ...wrong] };
+  });
+  mcqList(d, items);
+};
+/* 60-second speed game */
+RENDER.speed = function (d) {
+  const pool = poolOf(d);
+  const secs = d.def.secs || 60;
+  const key = META.ls + "-best";
+  let best = 0; try { best = +(localStorage.getItem(key) || 0); } catch (e) {}
+  const box = el("div", "speed");
+  const top = el("div", "speed-top");
+  const timer = el("span", "speed-t", `${secs}`), sc = el("span", "speed-s", "0"), bestEl = el("span", "speed-b", best ? `рекорд: ${best}` : "");
+  top.append(el("span", null, "⏱ "), timer, el("span", null, " сек  ·  ✓ "), sc, bestEl);
+  const q = el("div", "speed-q"), opts = el("div", "mcq speed-o");
+  const start = el("button", "btn primary", "Старт!"); start.type = "button";
+  box.append(top, q, opts, start);
+  d.body.append(box);
+  d.total = 0;
+  let score = 0, left = secs, tick = null, cur = null;
+  const mode = () => d.def.mode || (Math.random() < .5 ? "d2w" : "w2d");
+  function nextQ() {
+    let nums = pool.map(p => p.n);
+    if (d.def.random) { const [a, b] = d.def.random; nums = nums.concat(Array.from({ length: 30 }, () => rnd(a, b))); }
+    let n; do { n = nums[rnd(0, nums.length - 1)]; } while (cur && n === cur && nums.length > 1);
+    cur = n;
+    const m = mode();
+    q.textContent = m === "d2w" ? dig(n, KIND) : lab(n, KIND);
+    q.className = "speed-q " + (m === "d2w" ? "big-num" : "big-word");
+    const wrong = confusers(n, KIND, pool);
+    const list = shuffle([n, ...wrong]);
+    opts.innerHTML = "";
+    list.forEach(x => {
+      const b = el("button", "opt", m === "d2w" ? lab(x, KIND) : dig(x, KIND)); b.type = "button";
+      b.addEventListener("click", () => {
+        if (!tick) return;
+        if (x === n) { score++; sc.textContent = score; hit(idOf(n), true); nextQ(); }
+        else { b.classList.add("bad", "shake"); b.disabled = true; hit(idOf(n), false); left = Math.max(0, left - 2); timer.textContent = left; }
+      });
+      opts.append(b);
+    });
+  }
+  function stop() {
+    clearInterval(tick); tick = null;
+    opts.innerHTML = "";
+    if (score > best) { best = score; try { localStorage.setItem(key, best); } catch (e) {} }
+    q.className = "speed-q";
+    q.textContent = `Время вышло! Правильно: ${score}.` + (score >= best && score ? " Новый рекорд! 🎉" : "");
+    bestEl.textContent = `рекорд: ${best}`;
+    d.ok = score; d.total = score; setScore(d);
+    start.hidden = false; start.textContent = "Ещё раз";
+  }
+  start.addEventListener("click", () => {
+    score = 0; left = secs; sc.textContent = "0"; timer.textContent = left; start.hidden = true;
+    tick = setInterval(() => { left--; timer.textContent = Math.max(0, left); if (left <= 0) stop(); }, 1000);
+    nextQ();
+  });
+};
+
+function startDrill(num, def) {
+  const d = card(num, def);
+  d.num = num;
+  const build = () => {
+    d.ok = 0; d.total = 0;
+    RENDER[def.type](d);
+    setScore(d);
+    resetBtn(d, build);
+  };
+  build();
+}
+
+document.getElementById("reset-all").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (b.dataset.armed) { M = {}; save(); renderBoard(); b.textContent = "Сбросить прогресс"; delete b.dataset.armed; }
+  else { b.dataset.armed = "1"; b.textContent = "Нажми ещё раз для сброса"; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Сбросить прогресс"; } }, 3000); }
+});
+const boardLink = el("a", null, META.boardLabel || "Слова"); boardLink.href = "#board-sec";
+document.getElementById("nav").append(boardLink);
+const CARDS = { type: "cards", title: "Карточки", short: "Карточки",
+  instr: "Прочитай число словами и вспомни, как оно пишется цифрами. Нажми на карточку, чтобы перевернуть, 🔊 — послушать. Потом нажми «Знаю» или «Ещё раз» — эти карточки вернутся в конце." };
+(META.cards === false ? DRILLS : [CARDS, ...DRILLS]).forEach((def, i) => startDrill(i + 1, def));
+COUNTING = false;
+renderBoard();
+
+
+</script>
+</body>
+</html>
